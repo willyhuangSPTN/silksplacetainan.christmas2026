@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="聖誕抽卡">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1f1a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}</style>
+<title>聖誕任務抽卡</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen night scene — title, three face-down cards on a felt table, reveal panel below. Single deliberate dark look. */
+:root{
+  color-scheme: dark;
+  --night:#0d1f1a;
+  --pine:#163a2f;
+  --pine-2:#1e4d3e;
+  --gold:#d9b46a;
+  --gold-soft:#f1dcae;
+  --berry:#a8323e;
+  --snow:#f5f1e8;
+  --muted:#a9bfb4;
+  --display:"Noto Serif TC","Songti TC",serif;
+  --latin:"Cormorant Garamond",Georgia,serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+/* Sized for a 13" iPad (about 1032×1376 portrait / 1376×1032 landscape): one screen, no scrolling, every size derived from the viewport. */
+html,body{height:100%}
+body{
+  background:radial-gradient(ellipse at 50% -10%, var(--pine-2) 0%, var(--night) 60%) fixed, var(--night);
+  color:var(--snow); font-family:var(--body); overflow:hidden;
+  touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{
+  position:relative; z-index:1; box-sizing:border-box; height:100%; max-width:1240px; margin:0 auto;
+  padding-left:max(24px, env(safe-area-inset-left,0px));
+  padding-right:max(24px, env(safe-area-inset-right,0px));
+  padding-block:clamp(16px,3.5dvh,48px);
+  display:grid; grid-template-rows:auto 1fr auto auto; justify-items:center; align-items:center;
+  gap:clamp(10px,2.2dvh,28px); text-align:center;
+}
+header{display:grid; gap:clamp(2px,.6dvh,8px)}
+.eyebrow{font-family:var(--latin); font-style:italic; color:var(--gold); font-size:clamp(1rem,1.9dvh,1.5rem); letter-spacing:.06em}
+h1{font-family:var(--display); font-weight:900; font-size:clamp(2rem,4.6dvh,4rem); margin:0; letter-spacing:.1em; text-wrap:balance; color:var(--gold-soft); line-height:1.2}
+.sub{color:var(--muted); font-size:clamp(.95rem,1.7dvh,1.3rem); margin:0; line-height:1.6}
+
+.table{--w:min(28vw, calc(36dvh * 5 / 7), 340px); display:flex; gap:clamp(12px,2.6vw,40px); justify-content:center; align-items:center; flex-wrap:nowrap; perspective:1400px; width:100%; align-self:center}
+.card{
+  width:var(--w); aspect-ratio:5/7; max-width:100%; flex:none;
+  position:relative; border:0; padding:0; background:none; cursor:pointer;
+  transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.7,.2,1), opacity .5s, filter .5s;
+}
+.card:focus-visible{outline:3px solid var(--gold); outline-offset:8px; border-radius:18px}
+@media (hover:hover){ .card:not(.flipped):not([disabled]):hover{transform:translateY(-12px) rotate(-1.5deg)} }
+.card:not(.flipped):not([disabled]):active{transform:scale(.97)}
+.face{position:absolute; inset:0; border-radius:calc(var(--w) * .07); backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden}
+.back{
+  background:
+    repeating-linear-gradient(45deg, transparent 0 12px, rgba(217,180,106,.08) 12px 13px),
+    repeating-linear-gradient(-45deg, transparent 0 12px, rgba(217,180,106,.08) 12px 13px),
+    linear-gradient(160deg, var(--berry), #6f1f29);
+  border:2px solid var(--gold); box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 8px #7a2530, inset 0 0 0 9px var(--gold);
+  display:grid; place-items:center;
+}
+.back svg{width:46%; height:auto}
+.back .no{position:absolute; bottom:10%; font-family:var(--latin); color:var(--gold-soft); font-size:calc(var(--w) * .065); letter-spacing:.2em}
+.front{
+  transform:rotateY(180deg);
+  background:linear-gradient(170deg, var(--snow), #e8dfcb);
+  color:var(--night); border:2px solid var(--gold);
+  box-shadow:0 22px 50px rgba(0,0,0,.5), inset 0 0 0 8px var(--snow), inset 0 0 0 9px var(--gold);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--w) * .03); padding:12%;
+}
+.front .ico{font-size:0; width:46%}
+.front .ico svg{width:100%; height:auto}
+.front .code{font-family:var(--latin); font-size:calc(var(--w) * .05); letter-spacing:.2em; color:var(--pine); border:1px solid var(--gold); border-radius:999px; padding:1px 12px}
+.front .tt{font-family:var(--display); font-weight:900; font-size:calc(var(--w) * .1); color:var(--berry); letter-spacing:.06em; white-space:nowrap}
+.front .en{font-family:var(--display); font-weight:500; font-size:calc(var(--w) * .058); color:var(--pine)}
+.card.flipped{transform:rotateY(180deg) scale(1.05); cursor:default}
+.card.dim{opacity:.35; filter:grayscale(.6)}
+
+.result{
+  box-sizing:border-box; width:100%; max-width:820px; min-height:clamp(200px,22dvh,300px);
+  background:rgba(22,58,47,.78); border:1px solid rgba(217,180,106,.45);
+  border-radius:20px; padding:clamp(18px,2.2dvh,30px) clamp(20px,3vw,40px); text-align:left;
+  display:grid; align-content:center; gap:clamp(8px,1.1dvh,14px); backdrop-filter:blur(4px);
+}
+.result:not(.off){animation:rise .5s ease both}
+.result.off{visibility:hidden}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+.result .tag{font-family:var(--latin); font-style:italic; color:var(--gold); letter-spacing:.08em; font-size:clamp(1rem,1.6dvh,1.25rem)}
+.result h2{font-family:var(--display); margin:0; font-size:clamp(1.4rem,2.6dvh,2.1rem); color:var(--gold-soft); letter-spacing:.05em}
+.result p{margin:0; line-height:1.7; color:var(--snow); font-size:clamp(1rem,1.75dvh,1.3rem)}
+.result .reward{display:flex; flex-wrap:wrap; align-items:center; gap:12px; background:rgba(168,50,62,.35); border:1px solid rgba(217,180,106,.5); border-radius:12px; padding:10px 16px; font-family:var(--display); font-weight:700; color:var(--gold-soft); font-size:clamp(1.05rem,1.9dvh,1.4rem)}
+.result .reward .rl{font-family:var(--body); font-weight:500; font-size:.75em; color:var(--snow); background:var(--berry); padding:2px 12px; border-radius:999px; letter-spacing:.08em}
+.result .hint{font-size:clamp(.85rem,1.4dvh,1.05rem); color:var(--muted); border-top:1px dashed rgba(217,180,106,.35); padding-top:10px}
+
+.actions{display:flex; gap:16px; flex-wrap:wrap; justify-content:center}
+.btn{
+  font-family:var(--display); font-weight:700; font-size:clamp(1.1rem,2dvh,1.45rem); letter-spacing:.14em;
+  min-height:60px; padding:14px 44px; border-radius:999px; cursor:pointer; border:1.5px solid var(--gold);
+  background:var(--gold); color:var(--night); transition:transform .15s, background .2s;
+}
+@media (hover:hover){ .btn:hover{transform:translateY(-2px); background:var(--gold-soft)} .btn.ghost:hover{background:rgba(217,180,106,.12)} }
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent; color:var(--gold-soft)}
+.btn:disabled{opacity:.55; cursor:wait; transform:none}
+.btn:focus-visible{outline:2px solid var(--snow); outline-offset:3px}
+.foot{font-size:clamp(.75rem,1.2dvh,.95rem); color:var(--muted); letter-spacing:.05em; margin:0}
+
+.music{
+  position:fixed; z-index:5;
+  top:calc(env(safe-area-inset-top,0px) + 16px);
+  right:calc(max(16px, env(safe-area-inset-right,0px)) + 4px);
+  display:flex; align-items:center; gap:8px; min-height:48px; padding:8px 18px;
+  border-radius:999px; border:1px solid rgba(217,180,106,.6); background:rgba(13,31,26,.6);
+  color:var(--gold-soft); font-family:var(--body); font-size:clamp(.9rem,1.5dvh,1.1rem); letter-spacing:.06em; cursor:pointer;
+  backdrop-filter:blur(4px);
+}
+.music svg{width:20px; height:20px}
+/* phones (preview only): let the page scroll instead of squeezing the cards */
+@media (max-width:760px){
+  body{overflow-y:auto}
+  .wrap{height:auto; min-height:100%; grid-template-rows:auto auto auto auto; padding-top:80px}
+  .music{min-height:40px; padding:6px 14px}
+}
+.music .wave{transform-origin:center; animation:pulse 1.2s ease-in-out infinite}
+.music[aria-pressed="false"]{color:var(--muted); border-color:rgba(169,191,180,.4)}
+.music[aria-pressed="false"] .wave{display:none}
+.music[aria-pressed="false"] .mute{display:inline}
+.music .mute{display:none}
+.music:focus-visible{outline:2px solid var(--snow); outline-offset:3px}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){ .music .wave{animation:none} }
+
+@media (prefers-reduced-motion: reduce){
+  .card{transition:none}
+  .result:not(.off){animation:none}
+}
+</style>
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<button class="music" id="musicBtn" type="button" aria-pressed="true" aria-label="背景音樂開關">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
+  <span id="musicLabel">音樂 開</span>
+</button>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Silks Place Tainan · Concierge Christmas Quest</div>
+    <h1>聖誕任務抽卡</h1>
+    <p class="sub">選一張卡，翻開你的聖誕任務<br>Pick a card to reveal your Christmas mission</p>
+  </header>
+
+  <div class="table" id="table" role="group" aria-label="三張任務卡"></div>
+
+  <section class="result off" id="result" aria-live="polite">
+    <div class="tag" id="rTag"></div>
+    <h2 id="rTitle"></h2>
+    <p id="rDesc"></p>
+    <div class="reward"><span class="rl">完成可兌換</span><span id="rReward"></span></div>
+    <p class="hint" id="rHint"></p>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="shuffleBtn" type="button">洗牌 Shuffle</button>
+    <button class="btn ghost" id="resetBtn" type="button" hidden>再抽一次 Draw again</button>
+  </div>
+</main>
+
+<script>
+/* ---------- Sound: all music and effects are synthesized live (no recordings, no vocals) ---------- */
+const Snd = (() => {
+  let ctx, master, musicBus, sfx, noise, timer = null, idx = 0, loopStart = 0, playing = false;
+  let musicOn = true;
+  try { musicOn = localStorage.getItem('xmasMusic') !== 'off'; } catch(e) {}
+  const MUSIC_VOL = 0.3;
+
+  const NOTE = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  const hz = n => { const m = n.match(/^([A-G]#?)(\d)$/); return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
+
+  // Public-domain carols, arranged as a music box with soft bass and sleigh bells
+  function buildSong(){
+    const ev = []; let t = 0;
+    const add = (spb, melody, bassBars, barBeats, pickup, bells) => {
+      let b = 0;
+      melody.forEach(([n, d]) => { if(n !== '-') ev.push({t: t + b*spb, f: hz(n), d: d*spb, k:'m'}); b += d; });
+      bassBars.forEach((n, i) => {
+        const bt = pickup + i*barBeats;
+        if(n) ev.push({t: t + bt*spb, f: hz(n), d: barBeats*spb*0.9, k:'b'});
+        if(bells) for(let j = 1; j < barBeats; j += 2) ev.push({t: t + (bt + j)*spb, k:'s'});
+      });
+      t += b*spb;
+    };
+    // Jingle Bells (chorus)
+    const B='B4',D='D5',G='G4',A='A4',C='C5';
+    const jb = [[B,1],[B,1],[B,2],[B,1],[B,1],[B,2],[B,1],[D,1],[G,1.5],[A,.5],[B,4],
+                [C,1],[C,1],[C,1.5],[C,.5],[C,1],[B,1],[B,1],[B,.5],[B,.5],[B,1],[A,1],[A,1],[B,1],[A,2],[D,2],
+                [B,1],[B,1],[B,2],[B,1],[B,1],[B,2],[B,1],[D,1],[G,1.5],[A,.5],[B,4],
+                [C,1],[C,1],[C,1.5],[C,.5],[C,1],[B,1],[B,1],[B,.5],[B,.5],[D,1],[D,1],[C,1],[A,1],[G,4],['-',2]];
+    add(0.3, jb, ['G2','G2','G2','G2','C3','G2','A2','D3','G2','G2','G2','G2','C3','G2','D3','G2'], 4, 0, true);
+    // We Wish You a Merry Christmas
+    const ww = [['D4',1],['G4',1],['G4',.5],['A4',.5],['G4',.5],['F#4',.5],['E4',1],['E4',1],['E4',1],
+                ['A4',1],['A4',.5],['B4',.5],['A4',.5],['G4',.5],['F#4',1],['D4',1],['D4',1],
+                ['B4',1],['B4',.5],['C5',.5],['B4',.5],['A4',.5],['G4',1],['E4',1],['D4',.5],['D4',.5],
+                ['E4',1],['A4',1],['F#4',1],['G4',3],['-',3]];
+    add(0.4, ww, ['G2','C3','A2','D3','B2','E3','C3','G2'], 3, 1, false);
+    return { ev: ev.sort((a,b) => a.t - b.t), len: t };
+  }
+  const SONG = buildSong();
+
+  function init(){
+    if(ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+    // a little room echo for the music box
+    const dl = ctx.createDelay(); dl.delayTime.value = 0.27;
+    const fb = ctx.createGain(); fb.gain.value = 0.28;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const wet = ctx.createGain(); wet.gain.value = 0.35;
+    musicBus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = 0.85; sfx.connect(master);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+    document.addEventListener('visibilitychange', () => { if(document.hidden) ctx.suspend(); else ctx.resume(); });
+  }
+
+  function env(g, t, a, peak, dec){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function bell(t, f, dur, vol, dest){
+    [[1, 1], [2, .28], [4.2, .06]].forEach(([m, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f*m;
+      env(g, t, 0.004, vol*v, Math.max(0.35, dur*1.6)/m);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur*1.6 + 0.5);
+    });
+  }
+  function bass(t, f, dur){
+    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500;
+    env(g, t, 0.03, 0.22, dur);
+    o.connect(lp); lp.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.1);
+  }
+  function noiseHit(t, dur, type, f0, f1, vol, q, dest){
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; s.playbackRate.value = 0.8 + Math.random()*0.4;
+    bp.type = type; bp.Q.value = q || 1; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, Math.min(0.02, dur*0.3), vol, dur);
+    s.connect(bp); bp.connect(g); g.connect(dest || sfx); s.start(t, Math.random()*0.5); s.stop(t + dur + 0.05);
+  }
+  const sleigh = (t, vol, dest) => { for(let i = 0; i < 3; i++) noiseHit(t + i*0.018, 0.09, 'bandpass', 8000, 9500, vol, 4, dest); };
+
+  function tick(){
+    const ahead = ctx.currentTime + 0.6;
+    while(loopStart + SONG.ev[idx].t < ahead){
+      const e = SONG.ev[idx], t = loopStart + e.t;
+      if(t >= ctx.currentTime - 0.02){
+        if(e.k === 'm') bell(t, e.f, e.d, 0.22, musicBus);
+        else if(e.k === 'b') bass(t, e.f, e.d);
+        else sleigh(t, 0.05, musicBus);
+      }
+      if(++idx >= SONG.ev.length){ idx = 0; loopStart += SONG.len; }
+    }
+  }
+  function startMusic(){
+    if(playing) return; playing = true;
+    idx = 0; loopStart = ctx.currentTime + 0.15;
+    musicBus.gain.cancelScheduledValues(ctx.currentTime);
+    musicBus.gain.setTargetAtTime(MUSIC_VOL, ctx.currentTime, 0.3);
+    tick(); timer = setInterval(tick, 120);
+  }
+  function stopMusic(){
+    if(!playing) return; playing = false;
+    clearInterval(timer);
+    musicBus.gain.cancelScheduledValues(ctx.currentTime);
+    musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+  }
+  function duck(sec){ if(!playing) return; const n = ctx.currentTime; musicBus.gain.cancelScheduledValues(n); musicBus.gain.setTargetAtTime(MUSIC_VOL*0.4, n, 0.05); musicBus.gain.setTargetAtTime(MUSIC_VOL, n + sec, 0.4); }
+
+  function unlock(){
+    init();
+    if(ctx.state !== 'running') ctx.resume();
+    if(musicOn) startMusic();
+  }
+  function setMusic(on){
+    musicOn = on;
+    try { localStorage.setItem('xmasMusic', on ? 'on' : 'off'); } catch(e) {}
+    init(); if(ctx.state !== 'running') ctx.resume();
+    on ? startMusic() : stopMusic();
+  }
+
+  // ---- effects ----
+  const tap = (t, vol=0.5) => {
+    noiseHit(t, 0.05, 'lowpass', 3000, 1200, vol*0.6, 0.7);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    env(g, t, 0.003, vol*0.5, 0.09); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.15);
+  };
+  const slide = (t, vol=0.4) => noiseHit(t, 0.2, 'bandpass', 1400, 4200, vol, 1.3);
+
+  return {
+    unlock, setMusic, get musicOn(){ return musicOn; },
+    click(){ if(!ctx) return; tap(ctx.currentTime, 0.35); },
+    shuffle(total){
+      if(!ctx) return; const n = ctx.currentTime; duck(total);
+      sleigh(n, 0.12); sleigh(n + 0.12, 0.1);
+      [0.04, 0.14, 0.27, 0.38, 0.5, 0.62, 0.74, 0.86].forEach((f, i) => { const t = n + f*total; slide(t, 0.32 + (i%2)*0.1); tap(t + 0.12, 0.35); });
+      [0, 0.1, 0.2].forEach(d => tap(n + total - 0.18 + d, 0.45));
+    },
+    flip(){
+      if(!ctx) return; const n = ctx.currentTime; duck(2.2);
+      noiseHit(n, 0.38, 'bandpass', 600, 6000, 0.45, 1.1);
+      tap(n + 0.32, 0.4);
+    },
+    reveal(){
+      if(!ctx) return; const n = ctx.currentTime;
+      ['G5','B5','D6','G6'].forEach((x, i) => bell(n + i*0.09, hz(x), 0.6, 0.28, sfx));
+      ['D7','G7','B6'].forEach((x, i) => bell(n + 0.4 + i*0.07, hz(x), 0.3, 0.08, sfx));
+      sleigh(n + 0.35, 0.12); sleigh(n + 0.55, 0.08);
+    },
+    deal(){
+      if(!ctx) return; const n = ctx.currentTime;
+      [0, 0.1, 0.2].forEach(d => { slide(n + d, 0.22); tap(n + d + 0.1, 0.38); });
+    }
+  };
+})();
+
+const musicBtn = document.getElementById('musicBtn');
+const musicLabel = document.getElementById('musicLabel');
+function paintMusic(){ musicBtn.setAttribute('aria-pressed', Snd.musicOn); musicLabel.textContent = Snd.musicOn ? '音樂 開' : '音樂 關'; }
+paintMusic();
+musicBtn.addEventListener('click', () => { Snd.setMusic(!Snd.musicOn); paintMusic(); });
+// browsers only allow sound after the first touch, so the music starts on the first tap anywhere
+document.addEventListener('pointerdown', e => { if(!musicBtn.contains(e.target)) Snd.unlock(); }, { passive:true });
+</script>
+<script>
+const ICONS = {
+  detective:`<svg viewBox="0 0 64 64"><rect x="6" y="10" width="22" height="28" rx="2" fill="#fffaf0" stroke="#163a2f" stroke-width="2"/><rect x="32" y="10" width="22" height="28" rx="2" fill="#fffaf0" stroke="#163a2f" stroke-width="2"/><path d="M17 14l6 9h-12z M17 20l7 11h-14z" fill="#1e4d3e"/><path d="M43 14l6 9h-12z M43 20l7 11h-14z" fill="#1e4d3e"/><circle cx="14" cy="22" r="1.6" fill="#a8323e"/><circle cx="46" cy="25" r="1.6" fill="#d9b46a"/><circle cx="40" cy="44" r="10" fill="rgba(255,255,255,.5)" stroke="#a8323e" stroke-width="3"/><path d="M47 51l8 8" stroke="#a8323e" stroke-width="4" stroke-linecap="round"/></svg>`,
+  quiz:`<svg viewBox="0 0 64 64"><path d="M8 12c8-3 16-3 24 2v40c-8-5-16-5-24-2z" fill="#fffaf0" stroke="#163a2f" stroke-width="2"/><path d="M56 12c-8-3-16-3-24 2v40c8-5 16-5 24-2z" fill="#f1e6cc" stroke="#163a2f" stroke-width="2"/><path d="M13 24h14M13 30h12M13 36h14" stroke="#1e4d3e" stroke-width="1.5" stroke-linecap="round"/><text x="44" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#a8323e">?</text><path d="M24 6l3 4h-6z M20 8h8" stroke="#d9b46a" stroke-width="1.5" fill="#d9b46a"/></svg>`,
+  wish:`<svg viewBox="0 0 64 64"><path d="M32 60V30" stroke="#7a4a2a" stroke-width="3"/><path d="M32 40l-12-10M32 36l12-10M32 48l-9-6M32 46l10-6" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/><g stroke="#163a2f" stroke-width="1.8" stroke-linecap="round"><path d="M32 4v18M24 9l16 8M24 17l16-8"/></g><rect x="12" y="30" width="10" height="8" rx="1" fill="#fffaf0" stroke="#a8323e" stroke-width="1.5" transform="rotate(-8 17 34)"/><rect x="42" y="27" width="10" height="8" rx="1" fill="#fffaf0" stroke="#a8323e" stroke-width="1.5" transform="rotate(8 47 31)"/><rect x="40" y="42" width="10" height="8" rx="1" fill="#fffaf0" stroke="#d9b46a" stroke-width="1.5" transform="rotate(6 45 46)"/></svg>`,
+  tree:`<svg viewBox="0 0 64 72"><path d="M32 4l6 9h-4l8 11h-5l10 13H17l10-13h-5l8-11h-4z" fill="#1e4d3e"/><path d="M32 4l6 9h-4l8 11h-5l10 13H17l10-13h-5l8-11h-4z" fill="none" stroke="#d9b46a" stroke-width="1.5"/><rect x="28" y="37" width="8" height="9" fill="#7a4a2a"/><circle cx="27" cy="22" r="2" fill="#a8323e"/><circle cx="37" cy="29" r="2" fill="#d9b46a"/><circle cx="30" cy="32" r="2" fill="#a8323e"/><rect x="14" y="50" width="36" height="18" rx="3" fill="#163a2f"/><circle cx="32" cy="59" r="6" fill="none" stroke="#d9b46a" stroke-width="2"/><rect x="40" y="53" width="5" height="3" fill="#d9b46a"/></svg>`,
+  deer:`<svg viewBox="0 0 64 64"><path d="M22 10c-4 4-4 10 0 13M22 14h-6M20 19h-6M42 10c4 4 4 10 0 13M42 14h6M44 19h6" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="36" rx="13" ry="15" fill="#9a6a44"/><ellipse cx="32" cy="44" rx="7" ry="6" fill="#c89a72"/><circle cx="32" cy="41" r="3.5" fill="#a8323e"/><circle cx="26" cy="32" r="2" fill="#0d1f1a"/><circle cx="38" cy="32" r="2" fill="#0d1f1a"/><circle cx="50" cy="52" r="7" fill="none" stroke="#d9b46a" stroke-width="2.5"/><path d="M55 57l5 5" stroke="#d9b46a" stroke-width="3" stroke-linecap="round"/></svg>`,
+  post:`<svg viewBox="0 0 64 56"><rect x="4" y="8" width="56" height="40" rx="3" fill="#fffaf0" stroke="#163a2f" stroke-width="2"/><rect x="44" y="13" width="11" height="13" fill="#a8323e" stroke="#d9b46a" stroke-width="1.5" stroke-dasharray="2 1.5"/><path d="M47 22l2.5-5 2.5 5z" fill="#f5f1e8"/><path d="M10 20h26M10 27h22M36 34h18M36 40h14" stroke="#1e4d3e" stroke-width="1.5" stroke-linecap="round"/><path d="M33 12v32" stroke="#d9b46a" stroke-width="1"/></svg>`,
+  star:`<svg viewBox="0 0 64 64"><path d="M32 6l6.6 16.8L56 24l-13.6 11.4L46.8 52 32 42.8 17.2 52l4.4-16.6L8 24l17.4-1.2z" fill="none" stroke="#d9b46a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="31" r="4" fill="#d9b46a"/></svg>`
+};
+
+const TASKS = [
+  { key:"detective", code:"A", title:"聖誕偵探", sub:"找不同", en:"Christmas Detective",
+    desc:"仔細觀察禮賓司的聖誕情境插畫，找出兩張圖中的 10 個不同之處，答對至少 6 個即完成任務。",
+    reward:"聖誕樹軟糖及枴杖糖",
+    hint:"Spot the differences: find at least 6 of the 10 differences between our two Christmas illustrations. Reward: Christmas tree gummies & candy canes." },
+  { key:"quiz", code:"B", title:"聖誕回憶錄", sub:"聖誕小問答", en:"Christmas Trivia",
+    desc:"回答 3 道聖誕趣味問題，答對 2 題即完成任務。",
+    reward:"聖誕造型便利貼",
+    hint:"Answer 3 fun Christmas questions — get 2 right to complete. Reward: Christmas sticky notes." },
+  { key:"wish", code:"C", title:"雪花願望樹", sub:"明信片許願", en:"Snowflake Wishing Tree",
+    desc:"領取飯店明信片，寫下給親友或未來自己的溫暖祝福，並用聖誕小貼紙 DIY 裝飾。如需寄出，活動結束後由飯店統一協助寄出。",
+    reward:"飯店明信片＋聖誕小貼紙（可代寄）",
+    hint:"Write a warm wish to a loved one or your future self on our postcard and decorate it with stickers. We can mail it for you after the event." }
+];
+
+const table = document.getElementById('table');
+const result = document.getElementById('result');
+const resetBtn = document.getElementById('resetBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let order = [], done = false;
+
+const wrapEl = document.querySelector('.wrap');
+const headerEl = document.querySelector('.wrap > header');
+const actionsEl = document.querySelector('.actions');
+function fillResult(t){
+  document.getElementById('rTag').textContent = `Mission ${t.code} · ${t.en}`;
+  document.getElementById('rTitle').textContent = `任務 ${t.code}｜${t.title}（${t.sub}）`;
+  document.getElementById('rDesc').textContent = t.desc;
+  document.getElementById('rReward').textContent = t.reward;
+  document.getElementById('rHint').textContent = t.hint;
+}
+// size the cards from the space left after title, result panel and buttons, so they never overlap anything
+function fit(){
+  const cs = getComputedStyle(wrapEl);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gapY = parseFloat(cs.rowGap) || 0;
+  const others = [headerEl, result, actionsEl].reduce((a, e) => a + e.offsetHeight, 0);
+  const availH = wrapEl.clientHeight - padY - others - gapY*3 - 28;   // 28px headroom for the flip zoom
+  const gx = parseFloat(getComputedStyle(table).columnGap) || 0;
+  const availW = table.clientWidth - gx*2 - 8;
+  const narrow = matchMedia('(max-width:760px)').matches;
+  const w = narrow ? Math.min(340, availW / 3) : Math.max(64, Math.min(340, availW / 3, availH * 5 / 7));
+  table.style.setProperty('--w', w.toFixed(1) + 'px');
+}
+addEventListener('resize', fit);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function deal(){
+  done = false;
+  const longest = TASKS.reduce((m, t) => (t.desc + t.hint + t.reward).length > (m.desc + m.hint + m.reward).length ? t : m);
+  fillResult(longest); result.classList.add('off'); resetBtn.hidden = true; shuffleBtn.hidden = false;
+  order = shuffleArr([0,1,2]);
+  table.innerHTML = '';
+  order.forEach((ti, i) => {
+    const t = TASKS[ti];
+    const b = document.createElement('button');
+    b.className = 'card'; b.type = 'button';
+    b.setAttribute('aria-label', `第 ${i+1} 張卡，點擊翻開`);
+    b.style.setProperty('--dx', (i-1)*-60 + 'px');
+    b.innerHTML = `
+      <div class="face back">${ICONS.star}<span class="no">NO. ${i+1}</span></div>
+      <div class="face front"><div class="ico">${ICONS[t.key]}</div><div class="code">任務 ${t.code}</div><div class="tt">${t.title}</div><div class="en">${t.sub}</div></div>`;
+    b.addEventListener('click', () => pick(b, t));
+    table.appendChild(b);
+  });
+  fit();
+}
+
+function pick(btn, t){
+  if(done || busy) return; done = true;
+  Snd.unlock(); Snd.flip();
+  btn.classList.add('flipped');
+  btn.setAttribute('aria-label', `抽到：${t.title}`);
+  [...table.children].forEach(c => { if(c!==btn){ c.classList.add('dim'); c.disabled = true; }});
+  shuffleBtn.hidden = true;
+  setTimeout(() => {
+    fillResult(t);
+    result.classList.remove('off'); resetBtn.hidden = false;
+    Snd.reveal();
+  }, reduce ? 0 : 650);
+}
+
+let busy = false;
+shuffleBtn.addEventListener('click', () => {
+  if(done || busy) return;
+  Snd.unlock();
+  if(reduce){ Snd.deal(); deal(); return; }
+  Snd.shuffle(2.28);
+  busy = true; shuffleBtn.disabled = true;
+  const cards = [...table.children];
+  const tr = table.getBoundingClientRect();
+  const cx = tr.left + tr.width/2;
+  const W = cards[0].offsetWidth;
+  const rot = [-7, 3, 9];
+  // each card: gather to center stack -> 3 crossing swaps -> deal back out
+  const anims = cards.map((c, i) => {
+    const r = c.getBoundingClientRect();
+    const dx = cx - (r.left + r.width/2);
+    const s = i === 1 ? -1 : 1;           // middle card moves opposite to the outer ones
+    const out = W * 0.75;
+    const k = (x, y, deg, z, sc=1) => ({ transform:`translate(${x}px, ${y}px) rotate(${deg}deg) scale(${sc})`, zIndex:z });
+    return c.animate([
+      k(0, 0, 0, 1),
+      k(dx, -14, rot[i], 2 + i, 1.02),                       // stack in the middle
+      k(dx + s*out, -30 + i*6, rot[i]*-1.6, i === 1 ? 6 : 2+i, 1.06),  // pull apart
+      k(dx, -10, rot[i]*0.5, 5 - i),                          // slide back over / under
+      k(dx - s*out*0.85, -26, rot[i]*1.4, i === 0 ? 6 : 3, 1.06),
+      k(dx, -8, rot[2-i], 2 + (2-i)),
+      k(dx + s*out*0.6, -20, -rot[i], i === 2 ? 6 : 2, 1.04),
+      k(dx, -12, rot[(i+1)%3], 3),                            // re-stacked
+      k(0, 0, 0, 1)                                           // dealt back out
+    ], { duration: 2200, easing: 'cubic-bezier(.45,.05,.35,1)', delay: i*40 });
+  });
+  Promise.all(anims.map(a => a.finished)).then(() => {
+    deal();
+    busy = false; shuffleBtn.disabled = false;
+  });
+});
+resetBtn.addEventListener('click', () => { Snd.unlock(); Snd.deal(); deal(); });
+deal();
+
+/* gentle snowfall */
+(function(){
+  const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+  let W,H,flakes=[];
+  function size(){ W=cv.width=innerWidth*devicePixelRatio; H=cv.height=innerHeight*devicePixelRatio; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; }
+  size(); addEventListener('resize', size);
+  const n = reduce ? 40 : 90;
+  for(let i=0;i<n;i++) flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2+0.6,s:Math.random()*0.0008+0.0004,d:Math.random()*Math.PI*2});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(245,241,232,.75)';
+    for(const f of flakes){
+      ctx.beginPath(); ctx.arc(f.x*W + Math.sin(f.d)*12*devicePixelRatio, f.y*H, f.r*devicePixelRatio, 0, Math.PI*2); ctx.fill();
+      if(!reduce){ f.y += f.s; f.d += 0.01; if(f.y>1.02){ f.y=-0.02; f.x=Math.random(); } }
+    }
+    if(!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+</body>
+</html>
